@@ -1,0 +1,10 @@
+-r base.txt
+
+# Production WSGI/ASGI
+uvicorn==0.34.0
+
+# Monitoring
+sentry-sdk[django]==2.19.2
+
+# SSL
+django-sslserver==0.22

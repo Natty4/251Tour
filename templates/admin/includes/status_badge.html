@@ -1,0 +1,39 @@
+{% comment %}
+Usage: {% include "admin/includes/status_badge.html" with status=obj.status %}
+{% endcomment %}
+
+{% if status == 'active' or status == 'approved' %}
+    {% with color='#28a745' bg='#28a74515' icon='check-circle' %}
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: {{ bg }}; color: {{ color }}; border-radius: 12px; font-size: 12px; font-weight: 500;">
+            <i class="fas fa-{{ icon }}"></i> {{ status|title }}
+        </span>
+    {% endwith %}
+{% elif status == 'pending' %}
+    {% with color='#ffc107' bg='#ffc10715' icon='clock' %}
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: {{ bg }}; color: {{ color }}; border-radius: 12px; font-size: 12px; font-weight: 500;">
+            <i class="fas fa-{{ icon }}"></i> {{ status|title }}
+        </span>
+    {% endwith %}
+{% elif status == 'flagged' or status == 'rejected' %}
+    {% with color='#dc3545' bg='#dc354515' icon='flag' %}
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: {{ bg }}; color: {{ color }}; border-radius: 12px; font-size: 12px; font-weight: 500;">
+            <i class="fas fa-{{ icon }}"></i> {{ status|title }}
+        </span>
+    {% endwith %}
+{% elif status == 'featured' %}
+    {% with color='#6f42c1' bg='#6f42c115' icon='star' %}
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: {{ bg }}; color: {{ color }}; border-radius: 12px; font-size: 12px; font-weight: 500;">
+            <i class="fas fa-{{ icon }}"></i> {{ status|title }}
+        </span>
+    {% endwith %}
+{% elif status == 'spam' %}
+    {% with color='#6c757d' bg='#6c757d15' icon='ban' %}
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: {{ bg }}; color: {{ color }}; border-radius: 12px; font-size: 12px; font-weight: 500;">
+            <i class="fas fa-{{ icon }}"></i> {{ status|title }}
+        </span>
+    {% endwith %}
+{% else %}
+    <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #6c757d15; color: #6c757d; border-radius: 12px; font-size: 12px; font-weight: 500;">
+        <i class="fas fa-circle"></i> {{ status|title }}
+    </span>
+{% endif %}

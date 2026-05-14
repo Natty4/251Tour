@@ -1,0 +1,225 @@
+{% load i18n static %}
+<nav class="dashboard-nav">
+    <div class="nav-links">
+        <a href="{% url 'admin:index' %}" class="nav-link {% if request.path == '/admin/' %}active{% endif %}">
+            <i class="fas fa-th-large"></i>
+            <span class="link-text">Dashboard</span>
+        </a>
+        <a href="{% url 'admin:analytics' %}" class="nav-link {% if '/analytics' in request.path %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i>
+            <span class="link-text">Analytics</span>
+        </a>
+        <a href="{% url 'admin:reports' %}" class="nav-link {% if '/reports' in request.path %}active{% endif %}">
+            <i class="fas fa-file-alt"></i>
+            <span class="link-text">Reports</span>
+        </a>
+        <a href="{% url 'admin:moderation' %}" class="nav-link {% if '/moderation' in request.path %}active{% endif %}">
+            <i class="fas fa-shield-alt"></i>
+            <span class="link-text">Moderation</span>
+            {% with pending_count=pending_reviews|default:0 flagged_count=flagged_reviews|default:0 %}
+            {% with total_moderation=pending_count|add:flagged_count %}
+            {% if total_moderation > 0 %}
+            <span class="badge">{{ total_moderation }}</span>
+            {% endif %}
+            {% endwith %}
+            {% endwith %}
+        </a>
+        <a href="/swagger/" class="nav-link" target="_blank">
+            <i class="fas fa-code"></i>
+            <span class="link-text">APIDocs</span>
+        </a>
+    </div>
+
+    <div class="nav-actions">
+        <div class="search-box">
+            <input type="text" placeholder="Search...">
+            <i class="fas fa-search"></i>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="user-menu">
+            <img src="{% if user.avatar %}{{ user.avatar.url }}{% else %}{% static 'admin/img/default-avatar.png' %}{% endif %}">
+            <span class="user-name">
+                {% if user.get_full_name %}
+                    {{ user.get_full_name|slice:":1" }}
+                {% else %}
+                    {{ user.email|slice:":1" }}
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+<style>
+/* =========================
+   Base Nav Styles
+   ========================= */
+.dashboard-nav {
+    background: rgba(255, 179, 0, 0.1);
+    backdrop-filter: blur(10px);
+    color: #c6c2c2;
+    border-bottom: 1px solid rgba(226, 230, 234, 0.3);
+    border-radius: 16px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-links, .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =========================
+   Links
+   ========================= */
+.nav-link {
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    color: inherit;
+    position: relative;
+}
+.nav-link.active {
+    background: linear-gradient(135deg, #5e0118, #640e24);
+    color: white;
+    font-weight: bolder;
+}
+
+/* Badge */
+.nav-link .badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Hide text on small devices */
+.link-text {
+    display: inline-block;
+}
+
+/* =========================
+   Search box
+   ========================= */
+.search-box {
+    position: relative;
+}
+.search-box input {
+    padding: 8px 16px 8px 36px;
+    border: 1px solid #e9ecef;
+    border-radius: 20px;
+    background: #f8f9fa;
+    color: #000;
+    font-size: 14px;
+    width: 150px;
+    transition: all 0.3s;
+}
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* =========================
+   User Menu
+   ========================= */
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.user-menu img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.user-name {
+    font-weight: 500;
+}
+
+/* =========================
+   Responsive
+   ========================= */
+@media (max-width: 768px) {
+    .link-text {
+        display: none; /* Hide text, show icons only */
+    }
+
+    /* Search box only icon, expand on click */
+    .search-box input {
+        width: 0;
+        padding-left: 0;
+        padding-right: 16px;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    .search-box.active input {
+        width: 150px;
+        padding-left: 36px;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .search-box i {
+        left: 12px;
+    }
+
+    /* User name: show only first letter */
+    .user-name {
+        display: inline-block;
+        font-weight: bold;
+    }
+}
+
+/* =========================
+   Search toggle script
+   ========================= */
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const searchBox = document.querySelector(".search-box");
+    const searchInput = searchBox.querySelector("input");
+    const searchIcon = searchBox.querySelector("i");
+
+    searchIcon.addEventListener("click", () => {
+        searchBox.classList.toggle("active");
+        if (searchBox.classList.contains("active")) {
+            searchInput.focus();
+        }
+    });
+
+    // Optional: click outside to close
+    document.addEventListener("click", function(e) {
+        if (!searchBox.contains(e.target)) {
+            searchBox.classList.remove("active");
+        }
+    });
+});
+</script>

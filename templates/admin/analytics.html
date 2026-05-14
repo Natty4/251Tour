@@ -1,0 +1,533 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Analytics Dashboard | {{ block.super }}{% endblock %}
+
+{% block content_title %}
+<h1 style="font-size: 28px; font-weight: 700; color: #2c3e50;">
+    <i class="fas fa-chart-line" style="margin-right: 12px; color: #417690;"></i>
+    Analytics Dashboard
+</h1>
+<p style="color: #6c757d; margin-bottom: 24px;">Comprehensive insights into your tourist platform performance.</p>
+{% endblock %}
+
+{% block content %}
+<div id="analytics-dashboard">
+    
+    <!-- Date Range Filter -->
+    <div class="module" style="margin-bottom: 24px;">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <label style="font-weight: 500; color: #2c3e50;">Time Range:</label>
+                <select id="date-range" onchange="updateAnalytics()" style="
+                    padding: 0 12px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    background: var(--card-bg);
+                    font-size: 14px;
+                    text-align: center;
+                ">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="180">Last 6 Months</option>
+                    <option value="365">Last Year</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="refreshAnalytics()" class="button" style="
+                    padding: 8px 16px;
+                    background: #007e1e;
+                    color: #f0f6fc;
+                    border: 1px solid var(--border-color);
+                ">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button onclick="exportAnalytics()" class="button" style="
+                    padding: 8px 16px;
+                    background: #417690;
+                    color: white;
+                ">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- KPI Cards -->
+    <div id="kpi-cards" style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    ">
+        <!-- Will be populated by JavaScript -->
+    </div>
+    
+    <!-- Charts Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        
+        <!-- Attractions Over Time -->
+        <div class="module">
+            <h2><i class="fas fa-landmark"></i> New Attractions Over Time</h2>
+            <div style="padding: 20px;">
+                <canvas id="attractionsChart" height="300"></canvas>
+            </div>
+        </div>
+        
+        <!-- Reviews Over Time -->
+        <div class="module">
+            <h2><i class="fas fa-comments"></i> Reviews Over Time</h2>
+            <div style="padding: 20px;">
+                <canvas id="reviewsChart" height="300"></canvas>
+            </div>
+        </div>
+        
+        <!-- Rating Distribution -->
+        <div class="module">
+            <h2><i class="fas fa-star"></i> Rating Distribution</h2>
+            <div style="padding: 20px;">
+                <canvas id="ratingDistribution" height="300"></canvas>
+            </div>
+        </div>
+        
+        <!-- Users Over Time -->
+        <div class="module">
+            <h2><i class="fas fa-users"></i> User Growth</h2>
+            <div style="padding: 20px;">
+                <canvas id="usersChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Tables -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+        
+        <!-- Top Rated Attractions -->
+        <div class="module">
+            <h2><i class="fas fa-trophy"></i> Top Rated Attractions</h2>
+            <div id="top-attractions-table" style="overflow-x: auto;">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Attractions by City -->
+        <div class="module">
+            <h2><i class="fas fa-city"></i> Attractions by City</h2>
+            <div id="attractions-by-city" style="overflow-x: auto;">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Review Status Overview -->
+    <div class="module" style="margin-bottom: 32px;">
+        <h2><i class="fas fa-shield-alt"></i> Review Moderation Overview</h2>
+        <div style="padding: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;" id="review-status-cards">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<script>
+// Analytics Dashboard JavaScript
+let analyticsData = null;
+let charts = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateAnalytics();
+});
+
+async function updateAnalytics() {
+    const days = document.getElementById('date-range').value;
+    
+    try {
+        const response = await fetch(`/sys/admin/analytics/data/?days=${days}`);
+        analyticsData = await response.json();
+        renderAllCharts();
+        updateKPIs();
+        updateTables();
+    } catch (error) {
+        console.error('Failed to fetch analytics:', error);
+        showError('Failed to load analytics data. Please try again.');
+    }
+}
+
+function renderAllCharts() {
+    renderAttractionsChart();
+    renderReviewsChart();
+    renderRatingDistribution();
+    renderUsersChart();
+}
+
+function renderAttractionsChart() {
+    const ctx = document.getElementById('attractionsChart').getContext('2d');
+    
+    if (charts.attractions) {
+        charts.attractions.destroy();
+    }
+    
+    const data = analyticsData.attractions.daily_created || [];
+    const labels = data.map(d => d.date);
+    const values = data.map(d => d.count);
+    
+    charts.attractions = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'New Attractions',
+                data: values,
+                borderColor: '#417690',
+                backgroundColor: 'rgba(65, 118, 144, 0.1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#417690',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderReviewsChart() {
+    const ctx = document.getElementById('reviewsChart').getContext('2d');
+    
+    if (charts.reviews) {
+        charts.reviews.destroy();
+    }
+    
+    const data = analyticsData.reviews.daily_created || [];
+    const labels = data.map(d => d.date);
+    const values = data.map(d => d.count);
+    
+    charts.reviews = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Reviews',
+                data: values,
+                backgroundColor: 'rgba(255, 193, 7, 0.6)',
+                borderColor: '#ffc107',
+                borderWidth: 1,
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderRatingDistribution() {
+    const ctx = document.getElementById('ratingDistribution').getContext('2d');
+    
+    if (charts.ratingDist) {
+        charts.ratingDist.destroy();
+    }
+    
+    const data = analyticsData.reviews.by_rating || [];
+    const labels = data.map(d => `${d.rating} Stars`);
+    const values = data.map(d => d.count);
+    
+    charts.ratingDist = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    '#dc3545',
+                    '#fd7e14',
+                    '#ffc107',
+                    '#28a745',
+                    '#20c997',
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+}
+
+function renderUsersChart() {
+    const ctx = document.getElementById('usersChart').getContext('2d');
+    
+    if (charts.users) {
+        charts.users.destroy();
+    }
+    
+    const data = analyticsData.users.daily_joined || [];
+    const labels = data.map(d => d.date);
+    const values = data.map(d => d.count);
+    
+    charts.users = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'New Users',
+                data: values,
+                borderColor: '#6f42c1',
+                backgroundColor: 'rgba(111, 66, 193, 0.1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateKPIs() {
+    const kpiContainer = document.getElementById('kpi-cards');
+    const data = analyticsData;
+    
+    const kpis = [
+        {
+            title: 'Total Attractions', 
+            value: data.attractions?.total || 0, 
+            icon: '🏛️', 
+            color: '#417690'
+        },
+        {
+            title: 'Total Reviews', 
+            value: data.reviews?.total || 0, 
+            icon: '⭐', 
+            color: '#ffc107'
+        },
+        {
+            title: 'Average Rating', 
+            value: (data.reviews?.average_rating || 0).toFixed(1), 
+            icon: '📊', 
+            color: '#28a745'
+        },
+        {
+            title: 'Total Users', 
+            value: data.users?.total || 0, 
+            icon: '👥', 
+            color: '#6f42c1'
+        },
+        {
+            title: 'Active Accommodations', 
+            value: data.accommodations?.active || 0, 
+            icon: '🏨', 
+            color: '#28a745'
+        },
+        {
+            title: 'Transport Providers', 
+            value: data.transport?.active || 0, 
+            icon: '🚇', 
+            color: '#17a2b8'
+        },
+        {
+            title: 'Pending Reviews', 
+            value: data.reviews?.pending_count || 0, 
+            icon: '🛡️', 
+            color: '#dc3545'
+        },
+    ];
+    
+    kpiContainer.innerHTML = kpis.map(kpi => `
+        <div style="
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid ${kpi.color};
+            background: linear-gradient(35deg, var(--body-bg) 10% , var(--card-bg) 100%);
+        ">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <div style="font-size: 13px; color: #6c757d; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">
+                        ${kpi.title}
+                    </div>
+                    <div style="font-size: 32px; font-weight: 700; color: #2c3e50;">
+                        ${kpi.value}
+                    </div>
+                </div>
+                <div style="font-size: 32px;">${kpi.icon}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateTables() {
+    updateTopAttractionsTable();
+    updateAttractionsByCityTable();
+    updateReviewStatusCards();
+}
+
+function updateTopAttractionsTable() {
+    const container = document.getElementById('top-attractions-table');
+    // This would be populated with actual data from the API
+    container.innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Attraction</th>
+                    <th>City</th>
+                    <th>Rating</th>
+                    <th>Reviews</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 20px; color: #6c757d;">
+                        Loading...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+}
+
+function updateAttractionsByCityTable() {
+    const container = document.getElementById('attractions-by-city');
+    const cities = analyticsData.attractions?.by_city || [];
+    
+    container.innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>City</th>
+                    <th>Country</th>
+                    <th>Attractions</th>
+                    <th>Bar</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${cities.map(city => {
+                    const maxCount = cities[0]?.count || 1;
+                    const percentage = (city.count / maxCount) * 100;
+                    return `
+                        <tr>
+                            <td><strong>${city.name}</strong></td>
+                            <td>${city.country}</td>
+                            <td>${city.count}</td>
+                            <td>
+                                <div style="background: #e9ecef; border-radius: 4px; height: 8px; width: 100%;">
+                                    <div style="background: #f5c518; border-radius: 4px; height: 8px; width: ${percentage}%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('')}
+                ${cities.length === 0 ? '<tr><td colspan="4" style="text-align: center; padding: 20px;">No data available</td></tr>' : ''}
+            </tbody>
+        </table>
+    `;
+}
+
+function updateReviewStatusCards() {
+    const container = document.getElementById('review-status-cards');
+    const reviewData = analyticsData.reviews?.by_status || [];
+    
+    const statusColors = {
+        'approved': '#28a745',
+        'pending': '#ffc107',
+        'rejected': '#dc3545',
+        'flagged': '#fd7e14',
+        'spam': '#6c757d',
+    };
+    
+    container.innerHTML = reviewData.map(status => `
+        <div style="
+            background: ${statusColors[status.status]}15;
+            border-left: 4px solid ${statusColors[status.status]};
+            padding: 16px;
+            border-radius: 8px;
+        ">
+            <div style="font-size: 12px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px;">
+                ${status.status}
+            </div>
+            <div style="font-size: 24px; font-weight: 700; color: ${statusColors[status.status]};">
+                ${status.count}
+            </div>
+        </div>
+    `).join('');
+}
+
+function refreshAnalytics() {
+    updateAnalytics();
+}
+
+function exportAnalytics() {
+    window.location.href = '/sys/admin/export/reviews/';
+}
+
+function showError(message) {
+    // Implement error notification
+    console.error(message);
+}
+</script>
+{% endblock %}

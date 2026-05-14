@@ -1,0 +1,40 @@
+Django==5.1.4
+djangorestframework==3.15.2
+django-cors-headers==4.6.0
+django-filter==24.3
+django-environ==0.11.2
+python-decouple==3.8
+
+# Database
+psycopg2-binary==2.9.10
+
+# Cache & Queue
+django-redis==5.4.0
+redis==5.2.1
+celery==5.4.0
+
+# Storage
+cloudinary==1.42.1
+django-cloudinary-storage==0.3.0
+Pillow==11.1.0
+
+# AI/LLM
+openai==1.59.6
+google-genai==0.8.3
+
+# HTTP & Utils
+requests==2.32.3
+httpx==0.28.1
+gunicorn==23.0.0
+whitenoise==6.8.2
+
+# Validation & Parsing
+pydantic==2.10.4
+python-json-logger==3.2.1
+
+# Security
+django-ratelimit==4.1.0
+
+drf-yasg==1.21.7
+# or for newer version
+drf-spectacular==0.27.0

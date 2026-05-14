@@ -1,0 +1,137 @@
+/* Custom Admin Styles */
+:root {
+    --primary: #417690;
+    --success: #5cb85c;
+    --warning: #f0ad4e;
+    --danger: #d9534f;
+    --info: #5bc0de;
+}
+
+/* Dashboard Stats */
+.dashboard-stats {
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Status Badges */
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: white;
+}
+
+.badge-active, .badge-approved {
+    background-color: var(--success);
+}
+
+.badge-pending {
+    background-color: var(--warning);
+}
+
+.badge-flagged, .badge-rejected {
+    background-color: var(--danger);
+}
+
+.badge-featured {
+    background-color: gold;
+    color: #333;
+}
+
+/* Rating Stars */
+.review-stars {
+    color: #f0ad4e;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+/* Moderation Queue */
+.moderation-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.moderation-actions .button {
+    padding: 4px 12px;
+    border-radius: 4px;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.approve-btn {
+    background-color: var(--success);
+}
+
+.reject-btn {
+    background-color: var(--danger);
+}
+
+/* Charts Container */
+.chart-container {
+    width: 100%;
+    height: 300px;
+    position: relative;
+}
+
+/* Quick Actions */
+.quick-actions {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.quick-actions .button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.quick-actions .button:hover {
+    opacity: 0.9;
+}
+
+/* Responsive Tables */
+@media (max-width: 768px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card {
+        margin-bottom: 12px;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

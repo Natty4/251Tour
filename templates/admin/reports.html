@@ -1,0 +1,438 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Reports | {{ block.super }}{% endblock %}
+
+{% block content_title %}
+<h1 style="font-size: 28px; font-weight: 700; color: #2c3e50;">
+    <i class="fas fa-file-alt" style="margin-right: 12px; color: #6f42c1;"></i>
+    Reports
+</h1>
+<p style="color: #6c757d; margin-bottom: 24px;">Generate and download reports for your tourist platform.</p>
+{% endblock %}
+
+{% block content %}
+<div id="reports-dashboard">
+    
+    <!-- Report Cards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        
+        <!-- Attractions Report -->
+        <div class="module">
+            <h2><i class="fas fa-landmark"></i> Attractions Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    Comprehensive report of all attractions including ratings, reviews, and categories.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="generateReport('attractions', 'csv')" class="button" style="
+                        background: #28a745;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="generateReport('attractions', 'pdf')" class="button" style="
+                        background: #dc3545;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button onclick="generateReport('attractions', 'excel')" class="button" style="
+                        background: #217346;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+                <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-info-circle"></i> 
+                    Includes: name, city, category, rating, reviews, price range, status
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews Report -->
+        <div class="module">
+            <h2><i class="fas fa-comments"></i> Reviews Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    Detailed report of all user reviews with moderation status and ratings.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="window.location.href='/admin/export/reviews/'" class="button" style="
+                        background: #28a745;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="generateReport('reviews', 'pdf')" class="button" style="
+                        background: #dc3545;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-info-circle"></i> 
+                    Includes: user, rating, title, body, status, date, content type
+                </div>
+            </div>
+        </div>
+        
+        <!-- Users Report -->
+        <div class="module">
+            <h2><i class="fas fa-users"></i> Users Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    User activity and registration report with role distribution.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="generateReport('users', 'csv')" class="button" style="
+                        background: #28a745;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="generateReport('users', 'pdf')" class="button" style="
+                        background: #dc3545;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-info-circle"></i> 
+                    Includes: email, role, date joined, last login, review count
+                </div>
+            </div>
+        </div>
+        
+        <!-- Accommodations Report -->
+        <div class="module">
+            <h2><i class="fas fa-hotel"></i> Accommodations Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    Accommodation listings with pricing and availability data.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="generateReport('accommodations', 'csv')" class="button" style="
+                        background: #28a745;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="generateReport('accommodations', 'pdf')" class="button" style="
+                        background: #dc3545;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-info-circle"></i> 
+                    Includes: name, type, city, price, rating, amenities, status
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transport Report -->
+        <div class="module">
+            <h2><i class="fas fa-bus"></i> Transport Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    Transport providers report with service areas and pricing.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="generateReport('transport', 'csv')" class="button" style="
+                        background: #28a745;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="generateReport('transport', 'pdf')" class="button" style="
+                        background: #dc3545;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        border: none;
+                        cursor: pointer;
+                    ">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-info-circle"></i> 
+                    Includes: name, type, city, rating, price estimate, status
+                </div>
+            </div>
+        </div>
+        
+        <!-- Custom Report -->
+        <div class="module">
+            <h2><i class="fas fa-cogs"></i> Custom Report</h2>
+            <div style="padding: 24px;">
+                <p style="color: #6c757d; margin-bottom: 16px;">
+                    Create a custom report with specific date ranges and filters.
+                </p>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: 500;">Date Range:</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="date" id="start-date" style="flex: 1; padding: 8px; border: 1px solid #e9ecef; border-radius: 6px;">
+                        <input type="date" id="end-date" style="flex: 1; padding: 8px; border: 1px solid #e9ecef; border-radius: 6px;">
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: 500;">Content Type:</label>
+                    <select id="content-type" style="width: 100%; padding: 8px; border: 1px solid #e9ecef; border-radius: 6px;">
+                        <option value="all">All Types</option>
+                        <option value="attractions">Attractions</option>
+                        <option value="accommodations">Accommodations</option>
+                        <option value="transport">Transport</option>
+                        <option value="reviews">Reviews</option>
+                        <option value="users">Users</option>
+                    </select>
+                </div>
+                <button onclick="generateCustomReport()" class="button" style="
+                    width: 100%;
+                    background: #6f42c1;
+                    color: white;
+                    padding: 10px;
+                    border-radius: 6px;
+                    border: none;
+                    cursor: pointer;
+                ">
+                    <i class="fas fa-cogs"></i> Generate Custom Report
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scheduled Reports -->
+    <div class="module" style="margin-bottom: 32px;">
+        <h2><i class="fas fa-clock"></i> Scheduled Reports</h2>
+        <div style="padding: 20px;">
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Report Name</th>
+                            <th>Frequency</th>
+                            <th>Format</th>
+                            <th>Last Generated</th>
+                            <th>Recipients</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Weekly Attraction Report</td>
+                            <td>Weekly (Monday)</td>
+                            <td>PDF</td>
+                            <td>May 1, 2026</td>
+                            <td>admin@Tour251.com</td>
+                            <td><span style="color: #28a745;">● Active</span></td>
+                            <td>
+                                <button class="button" style="font-size: 12px; padding: 4px 8px;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="button danger" style="font-size: 12px; padding: 4px 8px;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Monthly Review Summary</td>
+                            <td>Monthly (1st)</td>
+                            <td>Excel</td>
+                            <td>April 1, 2026</td>
+                            <td>team@Tour251.com</td>
+                            <td><span style="color: #28a745;">● Active</span></td>
+                            <td>
+                                <button class="button" style="font-size: 12px; padding: 4px 8px;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="button danger" style="font-size: 12px; padding: 4px 8px;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 16px;">
+                <button class="button" style="
+                    background: #417690;
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 6px;
+                    border: none;
+                    cursor: pointer;
+                ">
+                    <i class="fas fa-plus"></i> Schedule New Report
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audit Log Summary -->
+    <div class="module">
+        <h2><i class="fas fa-history"></i> Recent Audit Log</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Model</th>
+                        <th>Object</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>admin@Tour251.com</td>
+                        <td><span style="color: #28a745;">Created</span></td>
+                        <td>Attraction</td>
+                        <td>Eiffel Tower</td>
+                        <td><small>2026-05-05 14:30</small></td>
+                    </tr>
+                    <tr>
+                        <td>editor@Tour251.com</td>
+                        <td><span style="color: #ffc107;">Updated</span></td>
+                        <td>Review</td>
+                        <td>#12345</td>
+                        <td><small>2026-05-05 12:15</small></td>
+                    </tr>
+                    <tr>
+                        <td>admin@Tour251.com</td>
+                        <td><span style="color: #dc3545;">Moderated</span></td>
+                        <td>Review</td>
+                        <td>#12344</td>
+                        <td><small>2026-05-05 10:00</small></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function generateReport(type, format) {
+    const startDate = document.getElementById('start-date')?.value;
+    const endDate = document.getElementById('end-date')?.value;
+    
+    let url = `/admin/export/${type}/?format=${format}`;
+    if (startDate) url += `&start=${startDate}`;
+    if (endDate) url += `&end=${endDate}`;
+    
+    // Show loading notification
+    showNotification('Generating report...', 'info');
+    
+    // Trigger download
+    window.location.href = url;
+    
+    setTimeout(() => {
+        showNotification('Report generated successfully!', 'success');
+    }, 2000);
+}
+
+function generateCustomReport() {
+    const type = document.getElementById('content-type').value;
+    const startDate = document.getElementById('start-date').value;
+    const endDate = document.getElementById('end-date').value;
+    
+    if (type === 'all') {
+        showNotification('Please select a content type', 'warning');
+        return;
+    }
+    
+    if (!startDate || !endDate) {
+        showNotification('Please select both start and end dates', 'warning');
+        return;
+    }
+    
+    generateReport(type, 'csv');
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#28a745' : type === 'warning' ? '#ffc107' : '#17a2b8'};
+        color: ${type === 'warning' ? '#212529' : 'white'};
+        padding: 16px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        font-weight: 500;
+        animation: slideIn 0.3s ease;
+    `;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Add CSS animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
